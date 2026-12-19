@@ -8,8 +8,10 @@
 <meta name="description" content="Ofek Kantargi, a software developer.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500&family=Instrument+Serif&family=JetBrains+Mono:wght@400&family=Unbounded:wght@500&display=swap" rel="stylesheet">
+<script type="importmap">{"imports":{"three":"./js/vendor/three.module.js"}}</script>
 <link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/projects.css">
 </head>
 <body>
 
@@ -52,15 +54,75 @@
 </header>
 
 <!-- Placeholders in [brackets] are for you to fill in. -->
-<section class="block" id="work">
+<!--
+  PROJECT SHOWCASE (template)
+  Scroll-driven: the section is tall, the inner .pin stays stuck to the viewport, and scroll progress
+  drives the laptop spin, the screen content and the text (js/showcase.js).
+
+  To add or edit a project, copy one <article class="project"> block and add a matching screen drawing in js/mockups.js:
+    - data-stack lists all the tech. Mention some inline in the paragraph with <span data-t="key"></span>;
+      the rest appear automatically under "Tech used". Tech keys and icons live in js/showcase.js (TECH).
+    - --pf sets the project's typeface; the logo is the .plogo slot (swap the SVG for your own).
+    - the Nth article is shown on the laptop with the Nth drawing in js/mockups.js (the animated screen).
+  Text in [brackets] is a placeholder for you to write.
+-->
+<section class="showcase" id="work" aria-label="Selected projects">
+  <div class="pin">
+    <div class="visual" aria-hidden="true">
+          </div>
+
+    <div class="copy">
+      <div class="steps"><span class="mono">Selected work</span><span class="mono count">01 / 03</span><span class="ticks"><i></i><i></i><i></i></span></div>
+      <div class="stack">
+
+        <!-- data-scroll="6": this project stays pinned 6x as long (its screen story is long). Default is 1. -->
+        <article class="project" style="--pf: 'Instrument Serif', serif" data-stack="claudecode gpui rust" data-scroll="6">
+          <div class="pname"><span class="plogo"><img src="assets/logos/perusal.svg" alt="" width="60" height="60"></span>
+            <h3 class="name">Perusal</h3></div>
+          <p class="why">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.</p>
+          <div class="todo"><span class="mono">TODO</span>
+            <ul>
+              <li>Add support for more git remotes (<span data-t="gitea"></span>, <span data-t="forgejo"></span>, <span data-t="codeberg"></span>, ...)</li>
+              <li>Add <span data-t="windows"></span> and <span data-t="macos"></span> support</li>
+              <li>A website edition of <span data-t="perusal"></span>, letting people use it without downloading anything</li>
+            </ul>
+          </div>
+          <div class="techused"><span class="mono">Tech used</span><div class="chips"></div></div>
+          <a class="plink" href="https://github.com/XenonIsAwesome/Perusal" target="_blank" rel="noopener">View project</a>
+        </article>
+
+        <article class="project" style="--pf: 'Unbounded', sans-serif" data-stack="python cpp typescript">
+          <div class="pname"><span class="plogo"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 5 43 24 24 43 5 24z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M24 15 33 24 24 33 15 24z" fill="currentColor"/></svg></span><h3 class="name">[Project two]</h3></div>
+          <p class="why">[Why this project was created, in your own words.] Built with <span data-t="python"></span>.</p>
+          <div class="techused"><span class="mono">Tech used</span><div class="chips"></div></div>
+          <a class="plink" href="#" target="_blank" rel="noopener">View project</a>
+        </article>
+
+        <article class="project" style="--pf: 'JetBrains Mono', monospace" data-stack="cpp python rust">
+          <div class="pname"><span class="plogo"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 6 43 40H5z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><circle cx="24" cy="30" r="4.5" fill="currentColor"/></svg></span><h3 class="name">[Project three]</h3></div>
+          <p class="why">[Why this project was created, in your own words.] Written in <span data-t="cpp"></span> and <span data-t="rust"></span>.</p>
+          <div class="techused"><span class="mono">Tech used</span><div class="chips"></div></div>
+          <a class="plink" href="#" target="_blank" rel="noopener">View project</a>
+        </article>
+
+      </div>
+    </div>
+  </div>
+
+</section>
+
+<!-- More projects: a short list that links to the full /projects page -->
+<section class="block more" id="more">
   <div class="wrap">
-    <h2><span class="mono">01</span>Work</h2>
-    <ul class="rows">
-      <!-- Replace each href with the project's real link. -->
-      <li><a class="row" href="https://github.com/XenonIsAwesome/Perusal" target="_blank" rel="noopener"><span class="mono">01</span><span class="name">Perusal</span><span class="mono meta">Rust, GPUI · 2026</span></a></li>
-      <!-- <li><a class="row" href="#" target="_blank" rel="noopener"><span class="mono">02</span><span class="name">[Project name]</span><span class="mono meta">[Stack] · [Year]</span></a></li> -->
-      <!-- <li><a class="row" href="#" target="_blank" rel="noopener"><span class="mono">03</span><span class="name">[Project name]</span><span class="mono meta">[Stack] · [Year]</span></a></li> -->
-    </ul>
+    <h2><span class="mono">02</span>More projects</h2>
+    <div>
+      <ul class="rows">
+        <li><a class="row" href="#"><span class="mono">04</span><span class="info"><span class="name">[Project name]</span><span class="desc">[One short line about what it is and does.]</span></span><span class="mono meta">[Stack] · [Year]</span></a></li>
+        <li><a class="row" href="#"><span class="mono">05</span><span class="info"><span class="name">[Project name]</span><span class="desc">[One short line about what it is and does.]</span></span><span class="mono meta">[Stack] · [Year]</span></a></li>
+        <li><a class="row" href="#"><span class="mono">06</span><span class="info"><span class="name">[Project name]</span><span class="desc">[One short line about what it is and does.]</span></span><span class="mono meta">[Stack] · [Year]</span></a></li>
+      </ul>
+      <a class="btn btn-quiet all" href="/projects/">All projects</a>
+    </div>
   </div>
 </section>
 
@@ -69,9 +131,11 @@
     <span class="mono">Ofek Kantargi</span>
     <span class="mono">2026</span>
   </div>
+  <div class="wrap"><p class="credit">"Lenovo ThinkPad Laptop" (<a href="https://skfb.ly/ptQIL" target="_blank" rel="noopener">https://skfb.ly/ptQIL</a>) by masanimations is licensed under Creative Commons Attribution (<a href="http://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">http://creativecommons.org/licenses/by/4.0/</a>). Modified: re-lit, with the display showing site content.</p></div>
 </footer>
 
 <script src="js/bubbles.js"></script>
+<script type="module" src="js/showcase.js"></script>
 <!-- TEMP TUNER START: delete this block plus css/tuner.css and js/tuner.js to remove the sliders -->
 <link rel="stylesheet" href="css/tuner.css">
 <div id="tuner"><details open><summary>Tuning (temporary)</summary><div id="tuner-body"></div></details></div>

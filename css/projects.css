@@ -1,0 +1,84 @@
+/* ---------- Project showcase: pinned, scroll-driven ---------- */
+.showcase { position: relative; height: 500svh; border-top: 1px solid var(--line); }
+.pin { position: sticky; top: 0; height: 100svh; display: grid; grid-template-columns: 1fr 1fr; overflow: hidden; }
+
+/* left: white floor, the 3D laptop is a canvas inside */
+.visual { position: relative; background: #fff; overflow: hidden; }
+
+/* right: copy */
+.copy { position: relative; display: grid; align-content: center; padding: 0 clamp(32px, 5vw, 96px); }
+.steps { display: flex; align-items: center; gap: 16px; margin-bottom: 24px; }
+.steps .count { margin-left: auto; font-variant-numeric: tabular-nums; }
+.ticks { display: flex; gap: 6px; }
+.ticks i { width: 20px; height: 2px; border-radius: 1px; background: var(--line); transition: background-color var(--fast) var(--ease), width var(--fast) var(--ease); }
+.ticks i.on { width: 32px; background: var(--accent); }
+.stack { display: grid; }
+.project { grid-area: 1 / 1; opacity: 0; visibility: hidden; will-change: opacity, transform; }
+.pname { display: flex; align-items: center; gap: 20px; }
+.plogo { flex: none; width: clamp(40px, 4.2vw, 60px); color: var(--accent); }
+.plogo svg, .plogo img { display: block; width: 100%; height: auto; }
+.project .name { font: 400 clamp(44px, 6.2vw, 96px)/1.02 var(--pf, var(--sans)); letter-spacing: -.02em; margin: 0; color: var(--text); }
+.why { margin: 28px 0 0; max-width: 540px; font-size: 18px; line-height: 28px; color: var(--text-2); }
+.why .tag { margin: 0 1px; }
+.techused { margin-top: 28px; }
+.techused[hidden] { display: none; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 12px; font-size: 16px; line-height: 24px; }
+.plink { display: inline-block; margin-top: 32px; font-size: 14px; color: var(--text); border-bottom: 1px solid var(--line); padding-bottom: 2px; transition: border-color var(--fast) var(--ease), color var(--fast) var(--ease); }
+.plink::after { content: " \2197"; color: var(--text-3); }
+.plink:hover { border-color: var(--accent); color: var(--accent); }
+
+/* logos that are black on transparent are inverted for the dark page */
+.tag img.invert { filter: invert(1); }
+
+/* generic tech tags that have no logo file yet: a monogram in a rounded square */
+.tag .ico { display: inline-grid; place-items: center; width: 18px; height: 18px; margin-right: 4px; vertical-align: -3px; border: 1.5px solid currentColor; border-radius: 5px; font: 600 9px/1 var(--mono); letter-spacing: 0; }
+
+/* ---------- More projects ---------- */
+.rows .info { display: grid; gap: 4px; }
+.rows .desc { font-size: 16px; line-height: 24px; color: var(--text-2); }
+.more .all { margin-top: 32px; }
+
+/* todo list inside a project */
+.todo { margin-top: 28px; }
+.todo ul { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 8px; max-width: 540px; }
+.todo li { position: relative; padding-left: 26px; font-size: 15px; line-height: 22px; color: var(--text-2); }
+.todo li::before { content: ""; position: absolute; left: 2px; top: 5px; width: 12px; height: 12px; border: 1.5px solid var(--text-3); border-radius: 3px; }
+.todo .tag { margin: 0 1px; }
+
+@media (max-width: 860px) {
+  /* the pinned screen is shared: laptop on top, text below, so the text has to stay compact */
+  .pin { grid-template-columns: 1fr; grid-template-rows: 32svh 1fr; }
+  .copy { align-content: start; padding-top: 16px; padding-bottom: 16px; }
+  .steps { margin-bottom: 10px; }
+  .pname { gap: 12px; }
+  .plogo { width: 36px; }
+  .project .name { font-size: clamp(34px, 10vw, 52px); }
+  .why { margin-top: 12px; font-size: 14px; line-height: 20px; }
+  .todo { margin-top: 14px; }
+  .todo ul { margin-top: 8px; gap: 6px; }
+  .todo li { font-size: 13px; line-height: 18px; padding-left: 22px; }
+  .todo li::before { top: 3px; width: 11px; height: 11px; }
+  .techused { margin-top: 14px; }
+  .chips { gap: 4px 14px; font-size: 13px; line-height: 20px; margin-top: 6px; }
+  .plink { margin-top: 12px; font-size: 13px; }
+}
+@media (max-width: 860px) and (max-height: 720px) {
+  .pin { grid-template-rows: 26svh 1fr; }
+  .why { font-size: 13px; line-height: 18px; }
+  .steps { margin-bottom: 6px; }
+}
+}
+
+.credit { margin: 0; font: 12px/18px var(--mono); color: var(--text-3); }
+.credit a { text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 2px; }
+.credit a:hover { color: var(--text); }
+
+/* ---------- /projects page ---------- */
+.page-projects nav { position: static; }
+.all-projects { padding: 48px 0 112px; }
+.all-projects .back { display: inline-block; margin-bottom: 40px; transition: color var(--fast) var(--ease); }
+.all-projects .back::before { content: "\2190  "; }
+.all-projects .back:hover { color: var(--text); }
+.all-projects h1 { margin: 0; font: 500 clamp(44px, 6vw, 88px)/1.02 var(--sans); letter-spacing: -.02em; }
+.all-projects .intro { margin: 24px 0 64px; max-width: 520px; font-size: 18px; line-height: 28px; color: var(--text-2); }
+.all-projects .rows li:first-child { border-top: 1px solid var(--line); padding-top: 20px; }

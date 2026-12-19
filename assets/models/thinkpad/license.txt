@@ -1,0 +1,11 @@
+Model Information:
+* title:	Lenovo ThinkPad Laptop
+* source:	https://sketchfab.com/3d-models/lenovo-thinkpad-laptop-c46575a1769040159db80dd60b727f7c
+* author:	masanimations (https://sketchfab.com/usmanaslaam47)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "Lenovo ThinkPad Laptop" (https://sketchfab.com/3d-models/lenovo-thinkpad-laptop-c46575a1769040159db80dd60b727f7c) by masanimations (https://sketchfab.com/usmanaslaam47) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
