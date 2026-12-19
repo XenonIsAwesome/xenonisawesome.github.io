@@ -519,10 +519,11 @@ satsuma.duration = 14.6;
 /* 3: opencode-autofix. Two faces of the plugin, drawn from the repo's own screenshots (docs/img) and changelog: the opencode
    terminal UI (a sidebar "Merge request" card with a CI dot, a one-line notice, the agent's reply), then the desktop app
    (a pinned "Merge request" tab, the CI "Checks" popover, the unresolved-comments list). Content text is skeleton. */
-const AF = { bg: '#fbfbfb', side: '#f0f0f0', ink: '#1d1d1f', mute: '#8a8a8e', blue: '#6a8cf5', box: '#efefef', line: '#dedede',
-  green: '#3fb950', red: '#f85149', run: '#6aa7f0', amber: '#d29922', add: '#2e9e44', del: '#e5484d' };
+const AF = { bg: '#0a0a0a', side: '#141414', ink: '#eeeeee', mute: '#808080', blue: '#fab283', box: '#1e1e1e', line: '#484848',
+  card: '#141414', win: '#0a0a0a', chip: '#1e1e1e', edge: '#2c2c2c',
+  green: '#7fd88f', red: '#e06c75', run: '#5c9cf5', amber: '#f5a742', add: '#7fd88f', del: '#e06c75' };
 const afDot = (ctx, x, y, state, t) => {                    // the CI indicator: unknown / running / failed / passed
-  if (state === 'unknown') { ring(ctx, x, y, 6, '#98a0ae', 2); return; }
+  if (state === 'unknown') { ring(ctx, x, y, 6, '#808080', 2); return; }
   const breath = state === 'running' ? .55 + .45 * Math.sin(t * 5) : 1;
   ctx.save(); ctx.globalAlpha = breath; dot(ctx, x, y, 7, state === 'failed' ? AF.red : state === 'passed' ? AF.green : AF.run); ctx.restore();
 };
@@ -538,9 +539,9 @@ const afPath = (pts, t) => {                                // pts: [time, x, y]
 };
 
 const afSkel = (ctx, x, y, w, h, t, tone = 0) => {        // light-theme skeleton bar with a slow shimmer
-  box(ctx, x, y, w, h, h / 2, tone ? '#d9d9df' : '#e6e6eb');
+  box(ctx, x, y, w, h, h / 2, tone ? '#2e2e2e' : '#222222');
   const k = ((t * .35 + x / 900) % 1); ctx.save(); ctx.beginPath(); ctx.roundRect(x, y, w, h, h / 2); ctx.clip();
-  const g = ctx.createLinearGradient(x + w * (k - .3), 0, x + w * (k + .1), 0); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(.5, 'rgba(255,255,255,.7)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+  const g = ctx.createLinearGradient(x + w * (k - .3), 0, x + w * (k + .1), 0); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(.5, 'rgba(255,255,255,.07)'); g.addColorStop(1, 'rgba(255,255,255,0)');
   ctx.fillStyle = g; ctx.fillRect(x, y, w, h); ctx.restore();
 };
 
@@ -570,16 +571,16 @@ function afTui(ctx, t) {                                    // 0 .. ~7.4 s
 }
 
 function afDesktop(ctx, t) {                                 // t is seconds into this half (0 .. ~7)
-  ctx.fillStyle = '#f4f4f5'; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = '#0a0a0a'; ctx.fillRect(0, 0, W, H);
   // top bar
-  for (const x of [38, 76, 114]) dot(ctx, x, 28, 7, '#d3d3d8'); box(ctx, 150, 12, 220, 32, 8, '#e6e6ea'); afSkel(ctx, 168, 22, 90, 12, t, 1);
+  for (const x of [38, 76, 114]) dot(ctx, x, 28, 7, '#3a3a3a'); box(ctx, 150, 12, 220, 32, 8, AF.chip); afSkel(ctx, 168, 22, 90, 12, t, 1);
   // main card and its session
-  box(ctx, 18, 58, 806, 672, 14, '#fff'); afSkel(ctx, 40, 80, 190, 12, t, 0);
+  box(ctx, 18, 58, 806, 672, 14, AF.card, AF.edge); afSkel(ctx, 40, 80, 190, 12, t, 0);
   afSkel(ctx, 250, 168, 120, 14, t, 1); afSkel(ctx, 250, 204, 420, 12, t, 0); afSkel(ctx, 250, 228, 300, 12, t, 0);
   t2(ctx, 'I fixed the failing test and replied on the merge request.', 250, 282, 16, AF.ink, 400, 'left');
-  box(ctx, 220, 642, 520, 64, 14, '#fff', '#dcdce0'); t2(ctx, 'Ask anything, / for commands, @ for context...', 242, 664, 14, AF.mute, 400, 'left');
+  box(ctx, 220, 642, 520, 64, 14, AF.chip, AF.edge); t2(ctx, 'Ask anything, / for commands, @ for context...', 242, 664, 14, AF.mute, 400, 'left');
   // right panel: pinned "Merge request" tab
-  box(ctx, 840, 58, 422, 672, 14, '#fff'); box(ctx, 856, 72, 138, 34, 8, '#ececef'); t2(ctx, 'Merge request', 925, 89, 14, AF.ink, 400, 'center');
+  box(ctx, 840, 58, 422, 672, 14, AF.card, AF.edge); box(ctx, 856, 72, 138, 34, 8, AF.chip); t2(ctx, 'Merge request', 925, 89, 14, AF.ink, 400, 'center');
   const failed = t < 6.2, ci = failed ? 'failed' : 'passed';
   afBranch(ctx, 874, 148, AF.green); t2(ctx, 'Fix it', 900, 142, 17, AF.ink, 600);
   t2(ctx, '#7', 900, 170, 14, AF.mute, 400); t2(ctx, '+2', 930, 170, 14, AF.add, 400); t2(ctx, '-1', 962, 170, 14, AF.del, 400);
@@ -589,12 +590,12 @@ function afDesktop(ctx, t) {                                 // t is seconds int
   const pop = ez(t, 1.2, 1.45) * (1 - ez(t, 4.0, 4.25));
   if (pop > .01) {
     ctx.save(); ctx.globalAlpha = pop; ctx.translate(0, (1 - pop) * -6);
-    ctx.shadowColor = 'rgba(0,0,0,.18)'; ctx.shadowBlur = 24; ctx.shadowOffsetY = 8; box(ctx, 980, 196, 262, 188, 12, '#fff', '#e0e0e4'); ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+    ctx.shadowColor = 'rgba(0,0,0,.6)'; ctx.shadowBlur = 24; ctx.shadowOffsetY = 8; box(ctx, 980, 196, 262, 188, 12, '#1e1e1e', '#3a3a3a'); ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
     t2(ctx, 'Checks', 998, 220, 14, AF.mute, 400);
     dot(ctx, 1004, 256, 6, AF.red); t2(ctx, 'test', 1022, 256, 15, AF.ink, 400, 'left', true); t2(ctx, 'failed', 1226, 256, 13, AF.red, 400, 'right');
     dot(ctx, 1004, 288, 6, AF.green); t2(ctx, '4 passed', 1022, 288, 14, AF.mute, 400);
-    ring(ctx, 1004, 318, 5, '#98a0ae', 2); t2(ctx, '1 skipped', 1022, 318, 14, AF.mute, 400);
-    box(ctx, 998, 340, 226, 32, 8, '#f0f0f3'); t2(ctx, 'Open pipeline', 1111, 356, 14, AF.ink, 400, 'center');
+    ring(ctx, 1004, 318, 5, '#808080', 2); t2(ctx, '1 skipped', 1022, 318, 14, AF.mute, 400);
+    box(ctx, 998, 340, 226, 32, 8, '#2a2a2a'); t2(ctx, 'Open pipeline', 1111, 356, 14, AF.ink, 400, 'center');
     ctx.restore();
   }
   // unresolved comments (opens on a click of the count): cards with an avatar, a name and the text as skeleton
@@ -602,7 +603,7 @@ function afDesktop(ctx, t) {                                 // t is seconds int
   for (let i = 0; i < 2; i++) {
     const a = cm * ez(t, 5.0 + i * .15, 5.4 + i * .15); if (a < .01) continue;
     ctx.save(); ctx.globalAlpha = a; ctx.translate(0, (1 - a) * 10); const y = 214 + i * 150;
-    box(ctx, 858, y, 386, 132, 10, '#fff', '#e4e4e8'); dot(ctx, 884, y + 28, 12, '#c8cdd8'); afSkel(ctx, 906, y + 20, 110, 12, t, 1);
+    box(ctx, 858, y, 386, 132, 10, '#1e1e1e', '#3a3a3a'); dot(ctx, 884, y + 28, 12, '#4a4f5c'); afSkel(ctx, 906, y + 20, 110, 12, t, 1);
     t2(ctx, 'src/' + ['poll.ts', 'merge.ts'][i], 1230, y + 28, 12, AF.mute, 400, 'right', true);
     afSkel(ctx, 876, y + 58, 340, 10, t, 0); afSkel(ctx, 876, y + 78, 290, 10, t, 0); afSkel(ctx, 876, y + 98, 150, 10, t, 0); ctx.restore();
   }
@@ -614,8 +615,8 @@ function autofix(ctx, t) {
   const SW = 7.6;                                            // the terminal UI plays first, then the desktop app
   if (t < SW) afTui(ctx, t);
   else afDesktop(ctx, t - SW);
-  const x = ez(t, SW - .5, SW);                              // a short crossfade through white between them
-  if (x > 0 && x < 1) { ctx.fillStyle = `rgba(255,255,255,${Math.sin(x * Math.PI) * .9})`; ctx.fillRect(0, 0, W, H); }
+  const x = ez(t, SW - .5, SW);                              // a short crossfade through black between them
+  if (x > 0 && x < 1) { ctx.fillStyle = `rgba(10,10,10,${Math.sin(x * Math.PI) * .9})`; ctx.fillRect(0, 0, W, H); }
 }
 autofix.duration = 14.6;
 
