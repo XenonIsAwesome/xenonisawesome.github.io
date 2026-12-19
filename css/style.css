@@ -51,12 +51,17 @@ nav .wrap { display: flex; align-items: center; height: 80px; gap: 32px; }
 .btn-quiet { color: var(--text); box-shadow: inset 0 0 0 1px var(--line); }
 .btn-quiet:hover { background: var(--surface); }
 
+.socials { display: flex; gap: 4px; }
+.icon-btn { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 8px; color: var(--text-2);
+  transition: background-color var(--fast) var(--ease), color var(--fast) var(--ease); }
+.icon-btn:hover { background: var(--surface); color: var(--text); }
+
 /* hero: text left, portrait takes the larger half and runs off the bottom edge */
 .hero { position: relative; min-height: 100vh; min-height: 100svh; overflow: hidden; display: flex; }
 .hero .wrap { display: grid; grid-template-columns: 7fr 5fr; align-items: center; width: 100%; padding-top: 80px; }
 .hero-text { grid-column: 2; padding-bottom: 48px; }
 h1 { font-weight: 500; font-size: clamp(48px, 5vw, 72px); line-height: 1.06; letter-spacing: -0.02em; }
-.lede { margin-top: 24px; max-width: 420px; font-size: 18px; line-height: 28px; color: var(--text-2); }
+.lede { margin-top: 24px; max-width: 460px; font-size: 16px; line-height: 24px; color: var(--text-2); }
 .actions { margin-top: 40px; display: flex; gap: 12px; }
 /* flush to the left viewport edge so the left shoulder runs off-screen; the right one dissolves in the image */
 .portrait { position: absolute; left: 0; bottom: 0; width: min(56vw, 840px); }
@@ -76,13 +81,6 @@ h2 .mono { margin-right: 12px; }
 .rows .row:hover .name { color: var(--accent); }
 .rows .meta { text-align: right; }
 
-.about p { font-size: 24px; line-height: 36px; max-width: 560px; }
-.contact a.big { font-size: 40px; line-height: 48px; letter-spacing: -0.01em; transition: color var(--fast) var(--ease); }
-.contact a.big:hover { color: var(--accent); }
-.contact ul { list-style: none; padding: 0; margin-top: 32px; display: flex; gap: 24px; }
-.contact ul a { color: var(--text-2); font-size: 14px; transition: color var(--fast) var(--ease); }
-.contact ul a:hover { color: var(--text); }
-
 footer { border-top: 1px solid var(--line); padding: 24px 0; }
 footer .wrap { display: flex; justify-content: space-between; }
 
@@ -98,6 +96,8 @@ footer .wrap { display: flex; justify-content: space-between; }
 @media (max-width: 860px) {
   .wrap { padding: 0 24px; }
   .links { display: none; }
+  nav .wrap { gap: 8px; }
+  .logo { font-size: 16px; }
   .hero .wrap { grid-template-columns: 1fr; align-content: start; padding-top: 112px; }
   .hero-text { grid-column: 1; }
   h1 { font-size: 48px; line-height: 52px; }
@@ -106,8 +106,6 @@ footer .wrap { display: flex; justify-content: space-between; }
   .hero-text { padding-bottom: calc(min(100vw, 560px) * 0.8); }
   section.block { padding: 64px 0; }
   .block .wrap { grid-template-columns: 1fr; }
-  .about p { font-size: 20px; line-height: 32px; }
-  .contact a.big { font-size: 28px; line-height: 36px; }
   .rows .row { grid-template-columns: 32px 1fr; }
   .rows .meta { grid-column: 2; text-align: left; }
 }
