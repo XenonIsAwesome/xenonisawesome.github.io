@@ -63,9 +63,14 @@
   .plink { margin-top: 12px; font-size: 13px; }
 }
 @media (max-width: 860px) and (max-height: 720px) {
-  .pin { grid-template-rows: 26svh 1fr; }
-  .why { font-size: 13px; line-height: 18px; }
-  .steps { margin-bottom: 6px; }
+  .pin { grid-template-rows: 24svh 1fr; }
+  .copy { padding-top: 12px; padding-bottom: 10px; }
+  .why { margin-top: 8px; font-size: 13px; line-height: 18px; }
+  .steps { margin-bottom: 4px; }
+  .todo, .techused { margin-top: 10px; }
+  .todo ul { margin-top: 6px; gap: 4px; }
+  .chips { margin-top: 4px; }
+  .plink { margin-top: 8px; }
 }
 }
 

@@ -61,7 +61,7 @@
 
   To add or edit a project, copy one <article class="project"> block and add a matching screen drawing in js/mockups.js:
     - data-stack lists all the tech. Mention some inline in the paragraph with <span data-t="key"></span>;
-      the rest appear automatically under "Tech used". Tech keys and icons live in js/showcase.js (TECH).
+      the rest appear automatically under "Additional tech used". Tech keys and icons live in js/showcase.js (TECH).
     - --pf sets the project's typeface; the logo is the .plogo slot (swap the SVG for your own).
     - the Nth article is shown on the laptop with the Nth drawing in js/mockups.js (the animated screen).
   Text in [brackets] is a placeholder for you to write.
@@ -79,29 +79,29 @@
         <article class="project" style="--pf: 'Instrument Serif', serif" data-stack="claudecode gpui rust" data-scroll="6">
           <div class="pname"><span class="plogo"><img src="assets/logos/perusal.svg" alt="" width="60" height="60"></span>
             <h3 class="name">Perusal</h3></div>
-          <p class="why">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.</p>
+          <p class="why">With AI writing most of the code, developers like me have moved into a reviewing role: part manager, part QA for code we did not write. The diffs that come back are larger and more complex than ever. I built <span data-t="perusal"></span> to give people control of those reviews: filter and batch a huge diff, and ask an AI about the code another agent wrote. It is written in <span data-t="rust"></span> on <span data-t="gpui"></span> and tuned for very large diffs, such as the Bun Rust rewrite.</p>
           <div class="todo"><span class="mono">TODO</span>
             <ul>
-              <li>Add support for more git remotes (<span data-t="gitea"></span>, <span data-t="forgejo"></span>, <span data-t="codeberg"></span>, ...)</li>
-              <li>Add <span data-t="windows"></span> and <span data-t="macos"></span> support</li>
-              <li>A website edition of <span data-t="perusal"></span>, letting people use it without downloading anything</li>
+              <li>Ship <span data-t="windows"></span> and <span data-t="macos"></span> builds</li>
+              <li>Support more git hosts: <span data-t="gitea"></span> and <span data-t="forgejo"></span>, including <span data-t="codeberg"></span></li>
+              <li>Run in the browser, with nothing to install</li>
             </ul>
           </div>
-          <div class="techused"><span class="mono">Tech used</span><div class="chips"></div></div>
+          <div class="techused"><span class="mono">Additional tech used</span><div class="chips"></div></div>
           <a class="plink" href="https://github.com/XenonIsAwesome/Perusal" target="_blank" rel="noopener">View project</a>
         </article>
 
         <article class="project" style="--pf: 'Unbounded', sans-serif" data-stack="python cpp typescript">
           <div class="pname"><span class="plogo"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 5 43 24 24 43 5 24z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M24 15 33 24 24 33 15 24z" fill="currentColor"/></svg></span><h3 class="name">[Project two]</h3></div>
           <p class="why">[Why this project was created, in your own words.] Built with <span data-t="python"></span>.</p>
-          <div class="techused"><span class="mono">Tech used</span><div class="chips"></div></div>
+          <div class="techused"><span class="mono">Additional tech used</span><div class="chips"></div></div>
           <a class="plink" href="#" target="_blank" rel="noopener">View project</a>
         </article>
 
         <article class="project" style="--pf: 'JetBrains Mono', monospace" data-stack="cpp python rust">
           <div class="pname"><span class="plogo"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 6 43 40H5z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><circle cx="24" cy="30" r="4.5" fill="currentColor"/></svg></span><h3 class="name">[Project three]</h3></div>
           <p class="why">[Why this project was created, in your own words.] Written in <span data-t="cpp"></span> and <span data-t="rust"></span>.</p>
-          <div class="techused"><span class="mono">Tech used</span><div class="chips"></div></div>
+          <div class="techused"><span class="mono">Additional tech used</span><div class="chips"></div></div>
           <a class="plink" href="#" target="_blank" rel="noopener">View project</a>
         </article>
 

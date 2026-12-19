@@ -38,7 +38,7 @@ if (section && visual) {
   const projects = [...section.querySelectorAll('.project')];
   const N = projects.length;
 
-  // inline tech in the paragraph, then "Tech used" = the rest of the stack
+  // inline tech in the paragraph, then "Additional tech used" = the rest of the stack
   projects.forEach(p => {
     // only tech named in the paragraph counts as "mentioned"; tags elsewhere (e.g. in the todo list) are just decoration
     const mentioned = new Set([...p.querySelectorAll('.why [data-t]')].map(el => el.dataset.t));
