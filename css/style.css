@@ -63,8 +63,16 @@ nav .wrap { display: flex; align-items: center; height: 80px; gap: 32px; }
 h1 { font-weight: 500; font-size: clamp(48px, 5vw, 72px); line-height: 1.06; letter-spacing: -0.02em; }
 .tag { font-weight: 500; white-space: nowrap; }
 .tag svg { display: inline-block; width: 18px; height: 18px; margin-right: 4px; vertical-align: -4px; }
+.tag img { display: inline-block; height: 18px; width: auto; margin-right: 4px; vertical-align: -4px; }
+.tag img.tile { height: 22px; vertical-align: -6px; }
+.tag img.wordmark { height: 22px; margin: 0 0 0 2px; vertical-align: -6px; }
 .tag-py { color: #ffd43b; }
 .tag-cpp { color: #7fb2e5; }
+.tag-claude { color: #e5947a; }
+.tag-codex { color: #b7a6ff; }
+.tag-anti { color: #008df7; }   /* sampled from the bottom of the Antigravity icon */
+.tag-opencode { color: #d5dde8; }
+.lede + .lede { margin-top: 12px; }
 .lede { margin-top: 24px; max-width: 460px; font-size: 16px; line-height: 24px; color: var(--text-2); }
 .actions { margin-top: 40px; display: flex; gap: 12px; }
 /* flush to the left viewport edge so the left shoulder runs off-screen; the right one dissolves in the image */
@@ -93,6 +101,7 @@ footer .wrap { display: flex; justify-content: space-between; }
   .hero-text > * , .portrait { animation: rise var(--enter) var(--ease) both; }
   .hero-text > :nth-child(2) { animation-delay: 60ms; }
   .hero-text > :nth-child(3) { animation-delay: 120ms; }
+  .hero-text > :nth-child(4) { animation-delay: 180ms; }
   .portrait { animation-delay: 80ms; }
   @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
 }
