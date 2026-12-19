@@ -38,6 +38,11 @@
 /* ---------- More projects ---------- */
 .rows .info { display: grid; gap: 4px; }
 .rows .desc { font-size: 16px; line-height: 24px; color: var(--text-2); }
+.rows .meta { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 6px 16px; }
+.rows .stack { display: inline-flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 6px 14px; font: 400 14px/22px var(--sans); }
+.rows .stack .tag.tag-wm { margin: 0; }
+.rows .stack .tag .ico { vertical-align: middle; }
+@media (max-width: 860px) { .rows .meta, .rows .stack { justify-content: flex-start; } }
 .more .and-more { margin: 24px 0 0; color: var(--text-3, var(--text-2)); }
 .more .all { margin-top: 16px; }
 
