@@ -115,8 +115,10 @@ footer .wrap { display: flex; justify-content: space-between; }
   .hero-text { grid-column: 1; }
   h1 { font-size: 48px; line-height: 52px; }
   .lede { font-size: 16px; line-height: 24px; }
-  .portrait { width: min(100vw, 560px); }
-  .hero-text { padding-bottom: calc(min(100vw, 560px) * 0.8); }
+  /* the portrait sits 8% below the hero's bottom edge (the hero clips it), and the text column
+     reserves exactly the rest, so the portrait never overlaps the button or blocks taps on it */
+  .portrait { width: min(100vw, 560px); bottom: calc(min(100vw, 560px) * -0.08); }
+  .hero-text { padding-bottom: calc(min(100vw, 560px) * 0.92); }
   section.block { padding: 64px 0; }
   .block .wrap { grid-template-columns: 1fr; }
   .rows .row { grid-template-columns: 32px 1fr; }

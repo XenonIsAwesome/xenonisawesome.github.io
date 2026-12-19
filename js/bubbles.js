@@ -161,11 +161,11 @@
   // popping: tap or click pops every bubble within a small reach of the pointer (bubbles overlap,
   // so popping a single one would show nothing); hold and drag to pop a trail of them
   const REACH = 0.05;            // fraction of the canvas width
-  function near(e) {
+  function near(e, withPopping = false) {
     const rc = canvas.getBoundingClientRect(), nx = (e.clientX - rc.left) / rc.width, ny = (e.clientY - rc.top) / rc.height;
     const out = [];
     for (const b of bubbles) {
-      if (b.pop !== undefined || b.r === 0) continue;
+      if ((b.pop !== undefined && !withPopping) || b.r === 0) continue;
       const r = b.r * env(b); if (r < 0.002) continue;
       const [x, y] = pos(b);
       if (Math.hypot(x - nx, y - ny) < Math.max(REACH, r * 0.6)) out.push(b);
@@ -181,7 +181,18 @@
   }
   window.__popNear = e => near(e).forEach(pop);    // handy for testing
   if (!still) {
-    canvas.addEventListener('pointerdown', e => near(e).forEach(pop));
+    // On touch screens a drag scrolls the page. Pointer events fire before touch events, so pointerdown
+    // records whether the finger landed on bubbles, and touchstart then cancels the scroll for that
+    // gesture only. A finger that lands on empty space still scrolls normally.
+    let grabbed = false;
+    canvas.addEventListener('pointerdown', e => {
+      const touched = near(e, true);
+      grabbed = touched.length > 0;
+      touched.forEach(b => { if (b.pop === undefined) pop(b); });
+    });
+    canvas.addEventListener('touchstart', e => { if (grabbed) e.preventDefault(); }, { passive: false });
+    addEventListener('pointerup', () => { grabbed = false; });
+    addEventListener('pointercancel', () => { grabbed = false; });
     canvas.addEventListener('pointermove', e => {
       const hits = near(e);
       if (e.buttons & 1) hits.forEach(pop);
