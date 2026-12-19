@@ -17,7 +17,7 @@
 .pname { display: flex; align-items: center; gap: 20px; }
 .plogo { flex: none; width: clamp(40px, 4.2vw, 60px); color: var(--accent); }
 .plogo svg, .plogo img { display: block; width: 100%; height: auto; }
-.project .name { font: 400 clamp(44px, 6.2vw, 96px)/1.02 var(--pf, var(--sans)); letter-spacing: -.02em; margin: 0; color: var(--text); }
+.project .name { font: var(--pw, 400) clamp(44px, 6.2vw, 96px)/1.02 var(--pf, var(--sans)); letter-spacing: var(--pls, -.02em); margin: 0; color: var(--text); }
 .why { margin: 28px 0 0; max-width: 540px; font-size: 18px; line-height: 28px; color: var(--text-2); }
 .why .tag { margin: 0 1px; }
 .techused { margin-top: 28px; }
@@ -29,6 +29,8 @@
 
 /* logos that are black on transparent are inverted for the dark page */
 .tag img.invert { filter: invert(1); }
+.tag.tag-wm { display: inline-flex; align-items: center; white-space: nowrap; background: #e8ecf4; border-radius: 8px; padding: 3px 9px; margin: 0 3px; vertical-align: middle; }
+.tag.tag-wm img { display: block; height: 20px; width: auto; max-width: none; margin: 0; vertical-align: baseline; }
 
 /* generic tech tags that have no logo file yet: a monogram in a rounded square */
 .tag .ico { display: inline-grid; place-items: center; width: 18px; height: 18px; margin-right: 4px; vertical-align: -3px; border: 1.5px solid currentColor; border-radius: 5px; font: 600 9px/1 var(--mono); letter-spacing: 0; }

@@ -26,7 +26,7 @@ Perusal was the first project built end to end. This skill is that process. Read
 
 Do the steps in order. Ask the user for anything marked **ask**; never invent facts, numbers or claims.
 
-1. **Gather (ask).** Name; logo (SVG); a typeface feel; the "why I built it" paragraph *in their words* (offer to draft, with `[brackets]` where only they know); optional TODO list; the tech stack; the project link; what the laptop screen should show; whether there is a real app to capture. Anything missing stays a visible `[placeholder]`, and list placeholders at the end.
+1. **Gather (ask).** Read the project's own README and notes first, and follow the user's instructions about *where* its design docs live (for Satsuma they said to use their notes vault, not the repo's `docs/`). Name; logo (SVG); a typeface feel; the "why I built it" paragraph *in their words* (offer to draft, with `[brackets]` where only they know); optional TODO list; the tech stack; the project link; what the laptop screen should show; whether there is a real app to capture. Anything missing stays a visible `[placeholder]`, and list placeholders at the end.
 2. **Logos and tech icons.** See `references/assets-and-licences.md`. Official SVGs only (ask the user to drop them in `assets/logos/`; pasted images arrive as PNG, so ask for the SVG). Lowercase file names. Look at each logo on navy *and* white. Black logos get `invert: true` in `TECH`. Add every tech the project uses to the `TECH` registry in `js/showcase.js`.
 3. **Typeface.** Pick a Google Font that suits the project (or ask for a custom one), add it to the Google Fonts `<link>` in `index.html`, set `--pf` on the article. Use plain text for the project name. (We tried a custom git-branch letter in Perusal's name; the user rejected it and wanted the plain serif.)
 4. **Copy.** Sentence case, no hype words, no unverifiable claims. Tech named in the paragraph becomes an icon-and-name tag and is *removed* from "Additional tech used" automatically. Flag any factual claim the repo cannot back (Perusal's "Bun Rust rewrite" benchmark was the user's own claim: say so). Label wording the user chose: `TODO`, `Additional tech used`, `Selected work`.
@@ -106,3 +106,4 @@ Check: the paragraph, TODO and chips fit in the pinned half on both phones (`Vie
 - `references/assets-and-licences.md` – logos, icons, the 3D model, licences.
 - `references/pitfalls.md` – everything that went wrong once and how to avoid it.
 - `references/case-study-perusal.md` – the Perusal build in order, with the decisions and why.
+- `references/case-study-satsuma.md` – the second project: no binary to run, so its real frontend was rendered instead.

@@ -31,6 +31,16 @@ Things we learned:
 
 The binary may be older than the source. If the user has changed the UI recently, say the capture may differ.
 
+## No built binary? Render the app's frontend instead
+
+Satsuma (a Tauri app) had no built executable, and a native build needs a full toolchain. Its UI is a React frontend, and without Tauri present its hooks safely do nothing, so the *real components* can be rendered in plain headless Chromium:
+
+1. Copy the frontend (`src`, `assets`, `public`, `tsconfig*.json`) into a **temp directory**, never into the user's repo, and install only what renders it (`react`, `react-dom`, `vite`, `@vitejs/plugin-react`, the app's `@fontsource/*` packages, `@tauri-apps/api`).
+2. Add a small harness page that composes the real components and CSS into each state you need, driven by the URL (`?s=dropped|menu|toast&hover=2`). Dispatch key events from the harness to reach internal states (arrow keys moved Satsuma's wedge selection).
+3. Run `vite`, screenshot each state with headless Chromium at the app's window size and `--force-device-scale-factor=2`, and sample colours from those images. Kill the dev server afterwards.
+
+What you get is exact geometry and tokens (Satsuma's wedge radii, label font, overlay colour, toast padding) read straight from the source, plus pixel-true references. Runtime-derived tokens (Satsuma computes its hover orange from the theme) are only visible by sampling the render.
+
 ## Website or CLI
 
 - Website: take screenshots with headless Chromium (the verify scripts find one in the Playwright cache; `npx playwright install chromium` if missing) at the size you will design for. A scripted Playwright session is better than Xvfb for web UIs.

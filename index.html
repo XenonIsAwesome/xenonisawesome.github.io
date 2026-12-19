@@ -8,7 +8,7 @@
 <meta name="description" content="Ofek Kantargi, a software developer.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500&family=Instrument+Serif&family=JetBrains+Mono:wght@400&family=Unbounded:wght@500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500&family=Instrument+Serif&family=JetBrains+Mono:wght@400&family=Nunito:wght@700&family=Plus+Jakarta+Sans:wght@400;600&display=swap" rel="stylesheet">
 <script type="importmap">{"imports":{"three":"./js/vendor/three.module.js"}}</script>
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/projects.css">
@@ -79,7 +79,7 @@
         <article class="project" style="--pf: 'Instrument Serif', serif" data-stack="claudecode gpui rust" data-scroll="6">
           <div class="pname"><span class="plogo"><img src="assets/logos/perusal.svg" alt="" width="60" height="60"></span>
             <h3 class="name">Perusal</h3></div>
-          <p class="why">With AI writing most of the code, developers like me have moved into a reviewing role: part manager, part QA for code we did not write. The diffs that come back are larger and more complex than ever. I built <span data-t="perusal"></span> to give people control of those reviews: filter and batch a huge diff, and ask an AI about the code another agent wrote. It is written in <span data-t="rust"></span> on <span data-t="gpui"></span> and tuned for very large diffs, such as the Bun Rust rewrite.</p>
+          <p class="why">With AI writing most of the code, developers like me have moved into a reviewing role: part manager, part QA for code we did not write. The diffs that come back are larger and more complex than ever. I built <span data-t="perusal"></span> to give people control of those reviews: filter and batch a huge diff, and ask an AI about the code another agent wrote. It supports <span data-t="gitlab"></span> and <span data-t="github"></span>. It is written in <span data-t="rust"></span> on <span data-t="gpui"></span> and tuned for very large diffs, such as the Bun Rust rewrite.</p>
           <div class="todo"><span class="mono">TODO</span>
             <ul>
               <li>Ship <span data-t="windows"></span> and <span data-t="macos"></span> builds</li>
@@ -91,18 +91,32 @@
           <a class="plink" href="https://github.com/XenonIsAwesome/Perusal" target="_blank" rel="noopener">View project</a>
         </article>
 
-        <article class="project" style="--pf: 'Unbounded', sans-serif" data-stack="python cpp typescript">
-          <div class="pname"><span class="plogo"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 5 43 24 24 43 5 24z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M24 15 33 24 24 33 15 24z" fill="currentColor"/></svg></span><h3 class="name">[Project two]</h3></div>
-          <p class="why">[Why this project was created, in your own words.] Built with <span data-t="python"></span>.</p>
+        <!-- data-scroll="6": Satsuma's screen story is ~15 s; the more scroll, the slower it plays. -->
+        <article class="project" id="project-satsuma" style="--pf: 'Plus Jakarta Sans', sans-serif; --pw: 600; --pls: -.04em" data-stack="rust tauri react typescript ffmpeg claudecode" data-scroll="6">
+          <div class="pname"><span class="plogo"><img src="assets/logos/satsuma.svg" alt="" width="60" height="60"></span>
+            <h3 class="name">Satsuma</h3></div>
+          <p class="why">Tangerine is a one-gesture file converter that only runs on Apple-silicon Macs. Satsuma, inspired by it, brings that workflow to Windows and Linux: drop a file, hold Shift, and a wheel of citrus-slice wedges fans out to pick the output format. Everything is converted locally, with no uploads and no telemetry, and it is free and open source. It is built with <span data-t="rust"></span> and <span data-t="tauri"></span>.</p>
+          <div class="todo"><span class="mono">TODO</span>
+            <ul>
+              <li>Add the advanced tools: compress, crop, trim, split and merge</li>
+              <li>Decode HEIC and AVIF images</li>
+              <li>Verify the GNOME and KDE file-manager integrations on real installs</li>
+            </ul>
+          </div>
           <div class="techused"><span class="mono">Additional tech used</span><div class="chips"></div></div>
-          <a class="plink" href="#" target="_blank" rel="noopener">View project</a>
+          <a class="plink" href="https://github.com/XenonIsAwesome/Satsuma" target="_blank" rel="noopener">View project</a>
         </article>
 
-        <article class="project" style="--pf: 'JetBrains Mono', monospace" data-stack="cpp python rust">
-          <div class="pname"><span class="plogo"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 6 43 40H5z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><circle cx="24" cy="30" r="4.5" fill="currentColor"/></svg></span><h3 class="name">[Project three]</h3></div>
-          <p class="why">[Why this project was created, in your own words.] Written in <span data-t="cpp"></span> and <span data-t="rust"></span>.</p>
+        <article class="project" id="project-autofix" style="--pf: 'JetBrains Mono', monospace; --pls: -.04em" data-stack="opencode typescript bun gitlab claudecode" data-scroll="6">
+          <div class="pname"><h3 class="name">opencode-autofix</h3></div>
+          <p class="why">A plugin for <span data-t="opencode"></span> that watches the <span data-t="gitlab"></span> merge request of the branch you are on and hands the agent what needs fixing: failed CI jobs, unresolved review threads and merge conflicts. The agent fixes, pushes and replies, and after three rounds on the same problem it stops and says it needs you. [Why you built it, in your own words.] It is written in <span data-t="typescript"></span>.</p>
+          <div class="todo"><span class="mono">TODO</span>
+            <ul>
+              <li>Support more forges than <span data-t="gitlab"></span></li>
+              <li>Publish the package to npm</li>
+            </ul></div>
           <div class="techused"><span class="mono">Additional tech used</span><div class="chips"></div></div>
-          <a class="plink" href="#" target="_blank" rel="noopener">View project</a>
+          <a class="plink" href="https://github.com/XenonIsAwesome/opencode-autofix" target="_blank" rel="noopener">View project</a>
         </article>
 
       </div>

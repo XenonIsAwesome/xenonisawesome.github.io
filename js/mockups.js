@@ -363,72 +363,264 @@ function perusal(ctx, tt) {
 }
 
 
-/* 2: dashboard (dark) */
-const lineA = new Path2D('M0 290 C80 260 160 250 250 240 S400 200 480 215 S660 150 800 120');
-const lineB = new Path2D('M0 250 C90 220 140 270 230 210 S380 120 470 170 S650 90 800 60');
-function dashboard(ctx, t) {
-  ctx.fillStyle = '#0d1530'; ctx.fillRect(0, 0, W, H);
-  ctx.fillStyle = '#131c3b'; ctx.fillRect(0, 0, W, 84);
-  for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.arc(46 + i * 32, 42, 10, 0, 7); ctx.fillStyle = '#3a506b'; ctx.fill(); }
-  const cw = (W - 72 - 56) / 3, widths = [.7, .46, .84];
-  for (let i = 0; i < 3; i++) {
-    const x = 36 + i * (cw + 28);
-    rr(ctx, x, 124, cw, 150, 20, '#16214a');
-    rr(ctx, x + 28, 152, (cw - 56) * .44, 18, 9, '#3a506b');
-    const grow = .35 + .65 * ease(alt(t, 5));
-    rr(ctx, x + 28, 210, (cw - 56) * widths[i] * grow, 34, 12, '#5bc0be');
-  }
-  rr(ctx, 36, 320, 800, 360, 20, '#16214a');
-  ctx.save(); ctx.translate(60, 344); ctx.scale(.94, .96);
-  ctx.lineWidth = 7; ctx.lineCap = 'round'; ctx.setLineDash([1100, 1100]);
-  ctx.strokeStyle = '#3a506b'; ctx.lineDashOffset = 1100 * (1 - ease(alt(t - .4, 5))); ctx.stroke(lineB);
-  ctx.strokeStyle = '#5bc0be'; ctx.lineDashOffset = 1100 * (1 - ease(alt(t, 5))); ctx.stroke(lineA);
+/* 2: Satsuma. Drawn from renders of the app's real React components and its design tokens (see
+   .claude/skills/add-showcase-project/references/capture-real-app.md). The two ways it is used:
+     0-8 s     with the main window: drop a file, hold Shift, the wedge menu fans out, pick a format, a toast says what was written
+     8-14.8 s  without it: the window is closed to the tray, a file is selected on the desktop, Shift opens just the wheel
+               (the borderless overlay window: no backdrop, a "Converting to GIF…" chip, then it closes and the new file appears) */
+const ST = { neutral: '#f6f3ee', surface: '#ffffff', outline: '#eae4d9', ink: '#2b2620', mute: '#7a7268', orange: '#ff7a29', active: '#f55d00', strong: '#c24a0a', ok: '#357a4e' };
+const JAKARTA = '"Plus Jakarta Sans", system-ui, sans-serif', NUNITO = 'Nunito, system-ui, sans-serif';
+if (typeof document !== 'undefined' && document.fonts) ['600 16px "Plus Jakarta Sans"', '400 16px "Plus Jakarta Sans"', '700 16px Nunito'].forEach(f => document.fonts.load(f));
+const WS = 1.1, WX = 316, WY = 12, TBAR = 32;                           // the 800x600 app window: scale and place on the 1280x750 screen
+const wx = x => WX + x * WS, wy = y => WY + TBAR + y * WS;               // app-window coords -> screen coords
+const WHEEL = { cx: 400, cy: 300, outer: 150, inner: 40, hub: 36, label: 95 };   // from WedgeMenu.tsx
+const ICONS = { cat: [190, 128], clip: [190, 252], cat2: [190, 376], clip2: [190, 500] };
+const CAT = { name: 'cat.png', kind: 'Image', hub: 'PNG', icon: 'cat', out: 'WebP', pick: 1, via: 2,
+  opts: [['JPG', '🖼️'], ['WebP', '🖼️'], ['TIFF', '🖼️'], ['AVIF', '🖼️'], ['BMP', '🖼️'], ['PDF', '📄'], ['DOCX', '📄']] };
+const CLIP = { name: 'clip.mp4', kind: 'Video', hub: 'MP4', icon: 'clip', out: 'GIF', pick: 5, via: 3,
+  opts: [['MOV', '🎬'], ['MKV', '🎬'], ['WebM', '🎬'], ['AVI', '🎬'], ['WMV', '🎬'], ['GIF', '🎬'], ['MP3', '🎵']] };
+const wedgeAt = (cx, cy, S, i, n) => { const a = (i + .5) * 2 * Math.PI / n; return [cx + Math.sin(a) * WHEEL.label * S, cy - Math.cos(a) * WHEEL.label * S]; };
+function along(pts, t) {                                                  // pts: [time, x, y]; eased moves between them
+  if (t <= pts[0][0]) return [pts[0][1], pts[0][2]];
+  for (let i = 1; i < pts.length; i++) if (t <= pts[i][0]) { const [t0, x0, y0] = pts[i - 1], [t1, x1, y1] = pts[i], k = ease(seg(t, t0, t1)); return [lerp(x0, x1, k), lerp(y0, y1, k)]; }
+  const l = pts[pts.length - 1]; return [l[1], l[2]];
+}
+function ts(ctx, s, x, y, size, color, weight, font, align = 'left') { ctx.font = `${weight} ${size}px ${font}`; ctx.fillStyle = color; ctx.textAlign = align; ctx.textBaseline = 'middle'; ctx.fillText(s, x, y); ctx.textAlign = 'left'; }
+function thumb(ctx, kind, x, y, w, h) {                                    // a small file thumbnail
+  ctx.save(); ctx.beginPath(); ctx.roundRect(x, y, w, h, 10); ctx.clip();
+  if (kind === 'cat' || kind === 'cat2') { const g = ctx.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, '#9fd0ee'); g.addColorStop(1, '#e9f3f7'); ctx.fillStyle = g; ctx.fillRect(x, y, w, h); dot(ctx, x + w * .72, y + h * .28, w * .11, '#ffd66b'); ctx.fillStyle = '#7fae7a'; ctx.beginPath(); ctx.ellipse(x + w * .3, y + h * 1.02, w * .62, h * .42, 0, 0, 7); ctx.fill(); ctx.fillStyle = '#5f9b66'; ctx.beginPath(); ctx.ellipse(x + w * .85, y + h * 1.05, w * .5, h * .34, 0, 0, 7); ctx.fill(); }
+  else { const g = ctx.createLinearGradient(x, y, x + w, y + h); g.addColorStop(0, '#2b3550'); g.addColorStop(1, '#46526f'); ctx.fillStyle = g; ctx.fillRect(x, y, w, h); ctx.fillStyle = 'rgba(255,255,255,.9)'; ctx.beginPath(); ctx.moveTo(x + w * .4, y + h * .32); ctx.lineTo(x + w * .4, y + h * .68); ctx.lineTo(x + w * .68, y + h * .5); ctx.closePath(); ctx.fill(); }
+  ctx.restore(); ctx.beginPath(); ctx.roundRect(x, y, w, h, 10); ctx.lineWidth = 1.5; ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.stroke();
+  if (kind === 'cat2' || kind === 'clip2') { box(ctx, x + w - 38, y + h - 18, 36, 16, 5, '#2b2620'); ts(ctx, kind === 'cat2' ? 'WEBP' : 'GIF', x + w - 20, y + h - 10, 10, '#fff', 700, NUNITO, 'center'); }
+}
+function desktopIcon(ctx, id, label, alpha = 1, pop = 1) {
+  const [cx, cy] = ICONS[id]; ctx.save(); ctx.globalAlpha = alpha; ctx.translate(cx, cy); ctx.scale(pop, pop);
+  thumb(ctx, id, -38, -38, 76, 76); ctx.shadowColor = 'rgba(0,0,0,.45)'; ctx.shadowBlur = 4; ts(ctx, label, 0, 58, 14, '#fff', 500, JAKARTA, 'center'); ctx.restore();
+}
+function wheel(ctx, cx, cy, S, a, opts, sel, hub, live) {                // the app's WedgeMenu.tsx, drawn the same way; S = px per app px
+  const n = opts.length;
+  ctx.save(); ctx.globalAlpha = a;
+  const wedge = (i, sc) => {
+    const a0 = (i * 360 / n - 90) * Math.PI / 180, a1 = ((i + 1) * 360 / n - 90) * Math.PI / 180, R = WHEEL.outer * S * sc, r = WHEEL.inner * S * sc;
+    ctx.beginPath(); ctx.arc(cx, cy, R, a0, a1); ctx.arc(cx, cy, r, a1, a0, true); ctx.closePath();
+  };
+  opts.forEach((o, i) => { const on = i === sel; wedge(i, on ? 1.04 : 1); ctx.fillStyle = on ? ST.active : 'rgba(255,255,255,.75)'; ctx.fill(); ctx.lineWidth = 1.5 * S; ctx.strokeStyle = 'rgba(43,38,32,.12)'; ctx.stroke(); });
+  opts.forEach((o, i) => { const am = (i + .5) * 2 * Math.PI / n, on = i === sel, d = WHEEL.label * S * (on ? 1.04 : 1); ts(ctx, `${o[1]} ${o[0]}`, cx + Math.sin(am) * d, cy - Math.cos(am) * d, 14 * S, on ? '#fff' : ST.ink, 700, NUNITO, 'center'); });
+  dot(ctx, cx, cy, WHEEL.hub * S, ST.surface); ring(ctx, cx, cy, WHEEL.hub * S, ST.outline, S); ts(ctx, hub, cx, cy, 13 * S, ST.mute, 700, NUNITO, 'center');
+  // live label above the wheel, as in WedgeMenu.css
+  ctx.font = `600 ${12 * S}px ${JAKARTA}`; const lw = ctx.measureText(live).width + 24 * S;
+  ctx.shadowColor = 'rgba(0,0,0,.12)'; ctx.shadowBlur = 4 * S; box(ctx, cx - lw / 2, cy - (160 + 44) * S, lw, 32 * S, 10 * S, ST.surface); ctx.shadowBlur = 0;
+  ts(ctx, live, cx, cy - (160 + 44) * S + 16 * S, 12 * S, ST.mute, 600, JAKARTA, 'center');
   ctx.restore();
-  rr(ctx, 876, 320, 368, 360, 20, '#16214a');
-  const hs = [.46, .72, .38, .88, .60, .76], bw = (368 - 48 - 5 * 14) / 6;
-  hs.forEach((h, i) => {
-    const grow = .25 + .75 * ease(alt(t - i * .15, 5)), bh = h * (360 - 48) * grow;
-    rr(ctx, 900 + i * (bw + 14), 680 - 24 - bh, bw, bh, 8, i === 3 ? '#5bc0be' : '#3a506b');
-  });
+}
+function appWindow(ctx, t, st) {                                          // st: what the app is showing right now
+  ctx.save(); ctx.beginPath(); ctx.rect(WX, WY + TBAR, 800 * WS, 600 * WS); ctx.clip();
+  ctx.fillStyle = ST.neutral; ctx.fillRect(WX, WY + TBAR, 800 * WS, 600 * WS);
+  ctx.translate(WX, WY + TBAR); ctx.scale(WS, WS);
+  // gear button, brand
+  dot(ctx, 758, 42, 18, ST.surface); ring(ctx, 758, 42, 18, ST.outline, 1); ts(ctx, '⚙', 758, 43, 17, ST.mute, 400, JAKARTA, 'center');
+  const lg = 40; ctx.save(); ctx.translate(288, 56); ctx.scale(lg / 400, lg / 400);
+  dot(ctx, 200, 200, 200, '#c9b896'); for (let i = 0; i < 7; i++) { const a0 = (i * 360 / 7 - 90) * Math.PI / 180, a1 = ((i + 1) * 360 / 7 - 90) * Math.PI / 180; ctx.beginPath(); ctx.arc(200, 200, 187.5, a0, a1); ctx.arc(200, 200, 50, a1, a0, true); ctx.closePath(); ctx.fillStyle = i === 6 ? ST.active : ST.surface; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = ST.outline; ctx.stroke(); }
+  dot(ctx, 200, 200, 40, ST.surface); ctx.restore();
+  if ('letterSpacing' in ctx) ctx.letterSpacing = '-1.8px';
+  ts(ctx, 'Satsuma', 338, 78, 44.8, ST.orange, 600, JAKARTA); if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
+  // drop zone
+  const z = st.zoneActive ? 1.02 : 1; ctx.save(); ctx.translate(400, 255.5); ctx.scale(z, z); ctx.translate(-400, -255.5);
+  ctx.shadowColor = 'rgba(0,0,0,.06)'; ctx.shadowBlur = 4; box(ctx, 135, 120, 530, 271, 16, st.zoneActive ? ST.neutral : ST.surface); ctx.shadowBlur = 0;
+  ctx.setLineDash([6, 4]); ctx.lineWidth = 2; ctx.strokeStyle = st.zoneActive ? ST.orange : ST.outline; ctx.beginPath(); ctx.roundRect(136, 121, 528, 269, 15); ctx.stroke(); ctx.setLineDash([]);
+  if (st.file) { ts(ctx, st.file.name, 400, 199, 17.6, ST.ink, 600, JAKARTA, 'center'); ts(ctx, `Detected Type: ${st.file.kind}`, 400, 261, 13, ST.strong, 600, JAKARTA, 'center'); ts(ctx, 'Hold Shift to open the format menu (Enter also works). Add Alt for tools.', 400, 319, 13, ST.mute, 400, JAKARTA, 'center'); }
+  else ts(ctx, 'Drop a file here to get started', 400, 256, 13, ST.mute, 400, JAKARTA, 'center');
+  ctx.restore();
+  // toast
+  if (st.toast && st.toastA > 0.01) { ctx.save(); ctx.globalAlpha = st.toastA; ctx.translate(0, 6 * (1 - st.toastA)); ctx.font = `500 16px ${JAKARTA}`; const tw = ctx.measureText(st.toast).width + 32; box(ctx, 400 - tw / 2, 408, tw, 44, 10, ST.ok); ts(ctx, st.toast, 400, 430, 16, '#fff', 500, JAKARTA, 'center'); ctx.restore(); }
+  ctx.restore();
+  // the wedge menu and its backdrop live in the window too
+  if (st.menuA > 0.01) {
+    ctx.save(); ctx.beginPath(); ctx.rect(WX, WY + TBAR, 800 * WS, 600 * WS); ctx.clip();
+    ctx.fillStyle = `rgba(43,38,32,${0.35 * st.menuA})`; ctx.fillRect(WX, WY + TBAR, 800 * WS, 600 * WS);
+    wheel(ctx, wx(WHEEL.cx), wy(WHEEL.cy), WS * lerp(.82, 1, st.menuA), st.menuA, st.opts, st.sel, st.file.hub, `Convert to ${st.opts[st.sel][0]}`);
+    ctx.restore();
+  }
+}
+function satsuma(ctx, t) {
+  // desktop
+  const g = ctx.createLinearGradient(0, 0, 1280, 750); g.addColorStop(0, '#efe2d0'); g.addColorStop(1, '#d9bf9d'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+
+  /* ---- the timeline (absolute seconds) ---- */
+  const A = 0.4, DROP = A + 1.7;                               // round A: with the window
+  const CLOSE = 7.5, GONE = 7.7;                                // click the window's x: it hides to the tray
+  const B = 8.7;                                                // round B: wheel only
+  const win = 1 - ez(t, GONE, GONE + .4);                       // window visibility
+  const aR = t - A, bR = t - B;
+  const closeXY = [WX + 800 * WS - 16, WY + 16];
+  const zone = [wx(400), wy(255)], icC = ICONS.cat, icV = ICONS.clip;
+  const wA = i => wedgeAt(wx(WHEEL.cx), wy(WHEEL.cy), WS, i, 7);
+  const wB = i => wedgeAt(icV[0], icV[1], WS, i, 7);
+  const cur = along([
+    [0, 760, 610], [A + .8, ...icC], [A + 1.7, ...zone], [A + 2.5, zone[0], zone[1] + 60], [A + 3.0, ...wA(CAT.via)], [A + 3.7, ...wA(CAT.pick)], [A + 4.5, ...wA(CAT.pick)],
+    [A + 5.4, 980, 560], [CLOSE, ...closeXY], [GONE + .2, ...closeXY], [B + .9, icV[0] + 6, icV[1] + 6], [B + 1.7, icV[0] + 6, icV[1] + 6], [B + 2.2, ...wB(CLIP.via)], [B + 2.9, ...wB(CLIP.pick)], [B + 5.6, ...wB(CLIP.pick)]
+  ], t);
+
+  // round A state: file in the window, drag, Shift, wedge menu, toast
+  const aDrag = aR > .8 && aR < 1.7, aShift = ez(aR, 2.0, 2.2) * (1 - ez(aR, 4.3, 4.5));
+  const aMenu = ez(aR, 2.1, 2.45) * (1 - ez(aR, 4.2, 4.5));
+  const aSel = aR < 3.0 ? 0 : aR < 3.55 ? CAT.via : CAT.pick;
+  const file = t >= DROP ? CAT : null;
+  const toastA = ez(aR, 4.6, 4.9);
+  // round B state: nothing but the wheel (the borderless overlay window)
+  const bSelected = ez(bR, 1.0, 1.15) > 0 && bR < 4.9;
+  const bShift = ez(bR, 1.4, 1.6) * (1 - ez(bR, 4.2, 4.4));
+  const bMenu = ez(bR, 1.5, 1.85) * (1 - ez(bR, 4.3, 4.65));
+  const bSel = bR < 2.0 ? 0 : bR < 2.6 ? CLIP.via : CLIP.pick;
+  const converting = bR > 3.4 && bR < 4.3;
+  const press = (aR > .8 && aR < 1.7) || (aR > 4.0 && aR < 4.15) || (t > CLOSE + .05 && t < CLOSE + .2) || (bR > 1.0 && bR < 1.12) || (bR > 3.3 && bR < 3.45);
+
+  // desktop icons (the new ones pop in when a conversion finishes)
+  const sel = bSelected && bR > 1.0;
+  if (sel) { box(ctx, icV[0] - 56, icV[1] - 52, 112, 128, 8, 'rgba(255,255,255,.3)', 'rgba(255,255,255,.65)'); }
+  desktopIcon(ctx, 'cat', 'cat.png', aDrag ? .45 : 1); desktopIcon(ctx, 'clip', 'clip.mp4');
+  const nA = ez(aR, 4.8, 5.1), nB = ez(bR, 4.8, 5.1);
+  if (nA > 0) desktopIcon(ctx, 'cat2', 'cat 2.webp', nA, lerp(.7, 1, nA)); if (nB > 0) desktopIcon(ctx, 'clip2', 'clip 2.gif', nB, lerp(.7, 1, nB));
+
+  // the main window (it hides to the tray after round A)
+  if (win > 0.01) {
+    ctx.save(); ctx.globalAlpha = win; ctx.translate(WX + 400 * WS, WY + (TBAR + 600 * WS) / 2); ctx.scale(lerp(.96, 1, win), lerp(.96, 1, win)); ctx.translate(-(WX + 400 * WS), -(WY + (TBAR + 600 * WS) / 2));
+    ctx.save(); ctx.shadowColor = 'rgba(40,25,10,.35)'; ctx.shadowBlur = 38; ctx.shadowOffsetY = 14; box(ctx, WX, WY, 800 * WS, TBAR + 600 * WS, 8, ST.neutral); ctx.restore();
+    ctx.save(); ctx.beginPath(); ctx.roundRect(WX, WY, 800 * WS, TBAR + 600 * WS, 8); ctx.clip();
+    ctx.fillStyle = '#e8e4de'; ctx.fillRect(WX, WY, 800 * WS, TBAR); line(ctx, WX, WY + TBAR, WX + 800 * WS, WY + TBAR, '#d5cfc6', 1);
+    ts(ctx, 'satsuma', WX + 400 * WS, WY + TBAR / 2, 13, '#6b6560', 500, JAKARTA, 'center');
+    line(ctx, WX + 800 * WS - 74, WY + 16, WX + 800 * WS - 64, WY + 16, '#6b6560', 1.6); box(ctx, WX + 800 * WS - 46, WY + 11, 10, 10, 1, null, '#6b6560'); ts(ctx, '×', closeXY[0], closeXY[1] - 1, 18, '#6b6560', 400, JAKARTA, 'center');
+    ctx.restore();
+    appWindow(ctx, t, { file, zoneActive: aR > 1.35 && aR < 1.7, toast: `Convert to ${CAT.out} — wrote cat 2.webp`, toastA: aR >= 4.6 ? toastA : 0, menuA: aMenu, sel: aSel, opts: CAT.opts, hubFile: file });
+    ctx.restore();
+  }
+
+  // round B: the overlay window is transparent, so only the wheel (and the in-flight chip) sit on the desktop
+  if (bMenu > .01) {
+    const S = WS * lerp(.82, 1, bMenu);
+    wheel(ctx, icV[0], icV[1], S, bMenu, CLIP.opts, bSel, CLIP.hub, `Convert to ${CLIP.opts[bSel][0]}`);
+    if (converting) { ctx.save(); ctx.globalAlpha = bMenu * ez(bR, 3.4, 3.55); ctx.font = `500 ${14 * WS}px ${JAKARTA}`; const label = `Converting to ${CLIP.out}…`, cw = ctx.measureText(label).width + 32 * WS, ch = 40 * WS;
+      box(ctx, icV[0] - cw / 2, icV[1] + (240 - 24) * WS - ch, cw, ch, 10 * WS, ST.neutral, ST.outline); ts(ctx, label, icV[0], icV[1] + (240 - 24) * WS - ch / 2, 14 * WS, ST.ink, 500, JAKARTA, 'center'); ctx.restore(); }
+  }
+
+  // panel along the bottom: the window's entry only while it is open; Satsuma's tray icon stays
+  ctx.fillStyle = '#2a2622'; ctx.fillRect(0, 716, W, 34); box(ctx, 14, 722, 22, 22, 6, ST.orange);
+  if (win > .5) { box(ctx, 52, 722, 138, 22, 6, 'rgba(255,255,255,.12)'); ts(ctx, 'satsuma', 84, 733, 12, '#fff', 500, JAKARTA); dot(ctx, 70, 733, 7, '#c9b896'); dot(ctx, 70, 733, 3, '#fff'); }
+  dot(ctx, 1186, 733, 9, '#c9b896'); dot(ctx, 1186, 733, 4, ST.active); skel(ctx, 1210, 727, 24, 12, t, 1); skel(ctx, 1240, 727, 24, 12, t, 1);
+  // the keystroke: Shift held
+  const shift = Math.max(aShift, bShift);
+  if (shift > .02) { ctx.save(); ctx.globalAlpha = shift; box(ctx, 640 - 46, 686, 92, 26, 7, 'rgba(43,38,32,.88)'); ts(ctx, 'Shift', 640, 699, 13, '#fff', 600, JAKARTA, 'center'); ctx.restore(); }
+  // dragged file and the cursor
+  if (aDrag) { ctx.save(); ctx.globalAlpha = .85; ctx.translate(cur[0] - 12, cur[1] - 8); thumb(ctx, 'cat', -30, -30, 60, 60); ctx.restore(); }
+  cursor(ctx, cur[0], cur[1], press);
+}
+satsuma.duration = 14.6;
+
+/* 3: opencode-autofix. Two faces of the plugin, drawn from the repo's own screenshots (docs/img) and changelog: the opencode
+   terminal UI (a sidebar "Merge request" card with a CI dot, a one-line notice, the agent's reply), then the desktop app
+   (a pinned "Merge request" tab, the CI "Checks" popover, the unresolved-comments list). Content text is skeleton. */
+const AF = { bg: '#fbfbfb', side: '#f0f0f0', ink: '#1d1d1f', mute: '#8a8a8e', blue: '#6a8cf5', box: '#efefef', line: '#dedede',
+  green: '#3fb950', red: '#f85149', run: '#6aa7f0', amber: '#d29922', add: '#2e9e44', del: '#e5484d' };
+const afDot = (ctx, x, y, state, t) => {                    // the CI indicator: unknown / running / failed / passed
+  if (state === 'unknown') { ring(ctx, x, y, 6, '#98a0ae', 2); return; }
+  const breath = state === 'running' ? .55 + .45 * Math.sin(t * 5) : 1;
+  ctx.save(); ctx.globalAlpha = breath; dot(ctx, x, y, 7, state === 'failed' ? AF.red : state === 'passed' ? AF.green : AF.run); ctx.restore();
+};
+const afBranch = (ctx, x, y, c) => {                         // the open merge-request icon
+  dot(ctx, x, y + 11, 3.2, c); dot(ctx, x, y - 8, 3.2, c); dot(ctx, x + 11, y - 3, 3.2, c);
+  line(ctx, x, y - 5, x, y + 8, c, 2); ctx.beginPath(); ctx.moveTo(x + 11, y); ctx.quadraticCurveTo(x + 11, y + 7, x + 3, y + 8); ctx.lineWidth = 2; ctx.strokeStyle = c; ctx.stroke();
+};
+const afType = (s, t, t0, cps = 26) => s.slice(0, Math.max(0, Math.min(s.length, Math.floor((t - t0) * cps))));
+const afPath = (pts, t) => {                                // pts: [time, x, y], eased moves
+  if (t <= pts[0][0]) return [pts[0][1], pts[0][2]];
+  for (let i = 1; i < pts.length; i++) if (t <= pts[i][0]) { const [t0, x0, y0] = pts[i - 1], [t1, x1, y1] = pts[i], k = ease(seg(t, t0, t1)); return [lerp(x0, x1, k), lerp(y0, y1, k)]; }
+  const l = pts[pts.length - 1]; return [l[1], l[2]];
+};
+
+const afSkel = (ctx, x, y, w, h, t, tone = 0) => {        // light-theme skeleton bar with a slow shimmer
+  box(ctx, x, y, w, h, h / 2, tone ? '#d9d9df' : '#e6e6eb');
+  const k = ((t * .35 + x / 900) % 1); ctx.save(); ctx.beginPath(); ctx.roundRect(x, y, w, h, h / 2); ctx.clip();
+  const g = ctx.createLinearGradient(x + w * (k - .3), 0, x + w * (k + .1), 0); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(.5, 'rgba(255,255,255,.7)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.fillStyle = g; ctx.fillRect(x, y, w, h); ctx.restore();
+};
+
+function afTui(ctx, t) {                                    // 0 .. ~7.4 s
+  ctx.fillStyle = AF.bg; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = AF.side; ctx.fillRect(918, 0, W - 918, H);
+  // sidebar: session, context (skeleton), the Merge request card
+  afSkel(ctx, 940, 44, 120, 14, t, 1); afSkel(ctx, 940, 92, 70, 12, t, 0); afSkel(ctx, 940, 114, 150, 10, t, 0);
+  const ci = t < 4.7 ? 'failed' : t < 5.9 ? 'running' : 'passed';
+  afBranch(ctx, 950, 178, AF.green); t2(ctx, 'Fix it', 978, 172, 16, AF.ink, 400, 'left', true);
+  t2(ctx, '#7', 978, 200, 15, AF.mute, 400, 'left', true); t2(ctx, '+2', 1016, 200, 15, AF.add, 400, 'left', true); t2(ctx, '-1', 1052, 200, 15, AF.del, 400, 'left', true);
+  t2(ctx, '...', 1236, 172, 16, AF.mute, 400, 'center', true); afDot(ctx, 1238, 200, ci, t);
+  t2(ctx, '~/work/service:feat', 1262, 724, 14, AF.mute, 400, 'right', true);
+  // conversation
+  const msgs = [
+    [2.5, '◈ autofix: pipeline-failed', AF.mute, 90], [3.3, '+ 1 tool', AF.mute, 134]
+  ];
+  for (const [t0, s, c, y] of msgs) if (t >= t0) { ctx.save(); ctx.globalAlpha = ez(t, t0, t0 + .25); t2(ctx, s, 44, y, 17, c, 400, 'left', true); ctx.restore(); }
+  if (t >= 3.9) t2(ctx, afType('I fixed the failing test and replied on the merge request.', t, 3.9, 38), 44, 178, 17, AF.ink, 400, 'left', true);
+  // the prompt box with the command being typed
+  box(ctx, 22, 646, 880, 64, 0, AF.box); ctx.fillStyle = AF.blue; ctx.fillRect(22, 646, 3, 64);
+  const cmd = '/autofix on', typed = t < 1.9 ? afType(cmd, t, .5, 12) : '';
+  t2(ctx, typed, 46, 668, 17, AF.ink, 400, 'left', true);
+  if (t < 1.9 && Math.floor(t * 2) % 2 === 0) { ctx.font = `400 17px ${MONO}`; ctx.fillStyle = AF.ink; ctx.fillRect(46 + ctx.measureText(typed).width + 1, 659, 9, 20); }
+  t2(ctx, 'Build', 46, 697, 15, AF.blue, 400, 'left', true); t2(ctx, '· model', 100, 697, 15, AF.mute, 400, 'left', true);
+  t2(ctx, 'ctrl+p', 790, 733, 14, AF.ink, 400, 'left', true); t2(ctx, 'commands', 842, 733, 14, AF.mute, 400, 'left', true);
 }
 
-/* 3: terminal (dark) */
-const LINES = [
-  { s: '$ project build --release', d: 0, c: '#cdd6e4' },
-  { s: '  resolving dependencies...', d: 1.1, c: '#7f91a8' },
-  { s: '  compiling 128 modules', d: 2, c: '#7f91a8' },
-  { bar: true, d: 2.6 },
-  { s: '  finished in 2.41s', d: 4.6, c: '#5bc0be' },
-  { s: '$ project test', d: 5.4, c: '#cdd6e4' },
-  { s: '  42 passed, 0 failed', d: 6.2, c: '#5bc0be' }
-];
-function terminal(ctx, t) {
-  ctx.fillStyle = '#0a0f1f'; ctx.fillRect(0, 0, W, H);
-  ctx.fillStyle = '#121a33'; ctx.fillRect(0, 0, W, 72);
-  for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.arc(41 + i * 32, 36, 9, 0, 7); ctx.fillStyle = '#3a506b'; ctx.fill(); }
-  ctx.font = '400 40px "JetBrains Mono", ui-monospace, monospace'; ctx.textBaseline = 'top';
-  let y = 116, last = 0;
-  for (const L of LINES) {
-    const f = (((t - L.d) % 9) + 9) % 9 / 9;
-    if (L.bar) {
-      rr(ctx, 48, y + 8, 640, 22, 11, '#1c2541');
-      const p = f < .22 ? f / .22 : f < .9 ? 1 : 1 - (f - .9) / .08;
-      if (p > 0) rr(ctx, 48, y + 8, 640 * clamp(p), 22, 11, '#5bc0be');
-      y += 74; continue;
-    }
-    const n = L.s.length, k = f < .04 ? f / .04 : f < .9 ? 1 : 1 - (f - .9) / .08;
-    const chars = Math.floor(n * clamp(k));
-    ctx.fillStyle = L.c; ctx.fillText(L.s.slice(0, chars), 48, y);
-    if (chars > 0) last = ctx.measureText(L.s.slice(0, chars)).width;
-    y += 74;
+function afDesktop(ctx, t) {                                 // t is seconds into this half (0 .. ~7)
+  ctx.fillStyle = '#f4f4f5'; ctx.fillRect(0, 0, W, H);
+  // top bar
+  for (const x of [38, 76, 114]) dot(ctx, x, 28, 7, '#d3d3d8'); box(ctx, 150, 12, 220, 32, 8, '#e6e6ea'); afSkel(ctx, 168, 22, 90, 12, t, 1);
+  // main card and its session
+  box(ctx, 18, 58, 806, 672, 14, '#fff'); afSkel(ctx, 40, 80, 190, 12, t, 0);
+  afSkel(ctx, 250, 168, 120, 14, t, 1); afSkel(ctx, 250, 204, 420, 12, t, 0); afSkel(ctx, 250, 228, 300, 12, t, 0);
+  t2(ctx, 'I fixed the failing test and replied on the merge request.', 250, 282, 16, AF.ink, 400, 'left');
+  box(ctx, 220, 642, 520, 64, 14, '#fff', '#dcdce0'); t2(ctx, 'Ask anything, / for commands, @ for context...', 242, 664, 14, AF.mute, 400, 'left');
+  // right panel: pinned "Merge request" tab
+  box(ctx, 840, 58, 422, 672, 14, '#fff'); box(ctx, 856, 72, 138, 34, 8, '#ececef'); t2(ctx, 'Merge request', 925, 89, 14, AF.ink, 400, 'center');
+  const failed = t < 6.2, ci = failed ? 'failed' : 'passed';
+  afBranch(ctx, 874, 148, AF.green); t2(ctx, 'Fix it', 900, 142, 17, AF.ink, 600);
+  t2(ctx, '#7', 900, 170, 14, AF.mute, 400); t2(ctx, '+2', 930, 170, 14, AF.add, 400); t2(ctx, '-1', 962, 170, 14, AF.del, 400);
+  bubble(ctx, 1004, 170, 8, AF.mute); t2(ctx, '2', 1018, 170, 14, AF.mute, 400);
+  t2(ctx, '...', 1232, 140, 16, AF.mute, 400, 'center'); afDot(ctx, 1234, 172, ci, t);
+  // Checks popover (opens on a click of the dot)
+  const pop = ez(t, 1.2, 1.45) * (1 - ez(t, 4.0, 4.25));
+  if (pop > .01) {
+    ctx.save(); ctx.globalAlpha = pop; ctx.translate(0, (1 - pop) * -6);
+    ctx.shadowColor = 'rgba(0,0,0,.18)'; ctx.shadowBlur = 24; ctx.shadowOffsetY = 8; box(ctx, 980, 196, 262, 188, 12, '#fff', '#e0e0e4'); ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+    t2(ctx, 'Checks', 998, 220, 14, AF.mute, 400);
+    dot(ctx, 1004, 256, 6, AF.red); t2(ctx, 'test', 1022, 256, 15, AF.ink, 400, 'left', true); t2(ctx, 'failed', 1226, 256, 13, AF.red, 400, 'right');
+    dot(ctx, 1004, 288, 6, AF.green); t2(ctx, '4 passed', 1022, 288, 14, AF.mute, 400);
+    ring(ctx, 1004, 318, 5, '#98a0ae', 2); t2(ctx, '1 skipped', 1022, 318, 14, AF.mute, 400);
+    box(ctx, 998, 340, 226, 32, 8, '#f0f0f3'); t2(ctx, 'Open pipeline', 1111, 356, 14, AF.ink, 400, 'center');
+    ctx.restore();
   }
-  if (Math.floor(t * 1) % 2 === 0) { ctx.fillStyle = '#cdd6e4'; ctx.fillRect(48, y, 22, 40); }
+  // unresolved comments (opens on a click of the count): cards with an avatar, a name and the text as skeleton
+  const cm = ez(t, 5.0, 5.35);
+  for (let i = 0; i < 2; i++) {
+    const a = cm * ez(t, 5.0 + i * .15, 5.4 + i * .15); if (a < .01) continue;
+    ctx.save(); ctx.globalAlpha = a; ctx.translate(0, (1 - a) * 10); const y = 214 + i * 150;
+    box(ctx, 858, y, 386, 132, 10, '#fff', '#e4e4e8'); dot(ctx, 884, y + 28, 12, '#c8cdd8'); afSkel(ctx, 906, y + 20, 110, 12, t, 1);
+    t2(ctx, 'src/' + ['poll.ts', 'merge.ts'][i], 1230, y + 28, 12, AF.mute, 400, 'right', true);
+    afSkel(ctx, 876, y + 58, 340, 10, t, 0); afSkel(ctx, 876, y + 78, 290, 10, t, 0); afSkel(ctx, 876, y + 98, 150, 10, t, 0); ctx.restore();
+  }
+  const cur = afPath([[0, 760, 500], [.9, 1228, 176], [2.2, 1228, 176], [3.1, 1112, 358], [4.1, 1112, 358], [4.5, 1018, 176], [5.2, 1018, 176], [6.5, 1100, 330]], t);
+  cursor(ctx, cur[0], cur[1], (t > 1.1 && t < 1.3) || (t > 4.9 && t < 5.1));
 }
+
+function autofix(ctx, t) {
+  const SW = 7.6;                                            // the terminal UI plays first, then the desktop app
+  if (t < SW) afTui(ctx, t);
+  else afDesktop(ctx, t - SW);
+  const x = ez(t, SW - .5, SW);                              // a short crossfade through white between them
+  if (x > 0 && x < 1) { ctx.fillStyle = `rgba(255,255,255,${Math.sin(x * Math.PI) * .9})`; ctx.fillRect(0, 0, W, H); }
+}
+autofix.duration = 14.6;
 
 /* How long each drawing's story is, in the t it receives. The page scrubs t from 0 to duration as the
    reader scrolls through the project, so scrolling forward plays it and scrolling back rewinds it. */
 perusal.duration = 14.2;     // up to the click on "Open in Perusal"
-dashboard.duration = 10;
-terminal.duration = 8.6;
 
-export const MOCKS = [perusal, dashboard, terminal];
+export const MOCKS = [perusal, satsuma, autofix];

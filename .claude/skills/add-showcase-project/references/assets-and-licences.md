@@ -28,3 +28,7 @@ The model has no textures and no UVs on the display; `js/laptop3d.js` assigns ma
 ## Other licences
 
 `LICENSE` files of anything vendored stay with it. Fonts come from Google Fonts (OFL). Do not add images or logos whose licence the user has not confirmed.
+
+## Logos that already contain the name (wordmarks)
+
+Tauri's logo includes its name, like Codex's lockup, so the tag must show the logo alone, never the logo plus the word. In `TECH` set `wordmark: true`; `tagHTML` then renders `<span class="tag tag-wm">` with just the image. Tauri's wordmark is dark grey, so `.tag-wm` draws it on a light chip (`css/projects.css`). The chip must be `inline-flex` with `white-space: nowrap`, or a plain inline box splits across lines and the logo looks glitched.
